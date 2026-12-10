@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,6 @@ import com.gona.app.model.cms.CMSPage;
 import com.gona.app.repository.CMSPageRepository;
 import com.gona.app.synchronize.CMSSynchronizer;
 
-import io.micrometer.common.util.StringUtils;
 import jakarta.persistence.EntityNotFoundException;
 
 @Service
@@ -30,16 +30,12 @@ public class CMSPageService {
 	@Autowired
 	private CMSSynchronizer cmsSynchronizer;
 	
-    public List<CMSPage> getAllPages() {
-        return cmsPageRepository.findAll();
-    }
-
     public Optional<CMSPage> getPageForId(Long id) {
         return cmsPageRepository.findById(id);
     }
     
     public Optional<CMSPage> getPageForUidVersionAndApprovalStatus(String uid, CMSVersion version, ApprovalStatus approvalStatus) {
-        return cmsPageRepository.findByUidAndVersionAndApprovalStatus(uid,version,  approvalStatus);
+        return cmsPageRepository.findByUidAndVersionAndApprovalStatus(uid, version, approvalStatus);
     }
     
     public Optional<CMSPage> getPageForUidAndVersion(String uid, CMSVersion version) {

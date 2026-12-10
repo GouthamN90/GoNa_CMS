@@ -9,6 +9,7 @@
     flex-direction: column;
     max-width: 340px;
     width: 100%;
+    height: 100%;
     box-sizing: border-box;
     transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -45,6 +46,21 @@
     border-radius: 9999px;
     letter-spacing: 0.2px;
     z-index: 2;
+}
+
+.entitytype-div {
+	background-color: #fef9c3;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.entitytype-div span {
+	color: #854d0e;
+	font-size: 16px;
+    font-weight: 500;
+    margin: auto;
 }
 
 .component-type-versionbadge {
@@ -136,6 +152,10 @@
 .component-create-btn:hover {
     background-color: #1e293b;
     color: #ffffff;
+}
+
+.gona-component-card .component-create-btn {
+  margin-top: auto;
 }
 
 /* Modal Header */

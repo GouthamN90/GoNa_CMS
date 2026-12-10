@@ -20,13 +20,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.gona.app.facade.CMSComponentFacade;
+import com.gona.app.facade.ComponentEntityTypeMapper;
 import com.gona.app.constant.GoNaConstants;
 import com.gona.app.data.ComponentTemplate;
 import com.gona.app.data.EditComponentData;
 import com.gona.app.data.PageableComponentData;
 import com.gona.app.data.SortBy;
 import com.gona.app.data.SortOrder;
-import com.gona.app.form.BannerComponentForm;
 import com.gona.app.form.CloneComponentForm;
 import com.gona.app.form.ComponentForm;
 import com.gona.app.form.PreviewImageForm;
@@ -133,18 +133,18 @@ public class CMSComponentController {
 		}
 		model.addAttribute("editComponentData", editComponentData);
 		model.addAttribute("componentForm", editComponentData.getComponentForm());
-		model.addAttribute("componentFormPage", GoNaConstants.COMPONENT_TEMPLATE_FORM_MAP.get(editComponentData.getTemplate()));
+		model.addAttribute("componentFormPage", ComponentEntityTypeMapper.ENTITY_JSPFORM_MAP.get(editComponentData.getEntityType()));
 		model.addAttribute("approvalStatuses", ApprovalStatus.values());
 		model.addAttribute("storefrontUrl", storefrontUrl);
 		return GoNaConstants.CMSCOMPONENT_FORM_PAGE;
 	}
 	
 	@ModelAttribute("componentForm")
-    public ComponentForm createComponentFromTemplate(@RequestParam(value = "template", required = false) String template) {
-        if ("BannerComponent".equalsIgnoreCase(template)) {
-            return new BannerComponentForm();
-        }
-        return null;
+    public ComponentForm createComponentFromEntityType(@RequestParam(value = "entityType", required = false) String entityType) {
+		if (StringUtils.isNotBlank(entityType)) {
+			return ComponentEntityTypeMapper.ENTITY_FORMOBJECT_MAP.get(entityType);
+		}
+		return null;
     }
 	
 	@PostMapping("/save_component")

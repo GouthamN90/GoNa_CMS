@@ -35,7 +35,4 @@ public interface CMSPageRepository extends JpaRepository<CMSPage, Long> {
 	List<CMSPage> findByUid(final String uid);
 
 	Optional<CMSPage> findByUidAndVersion(String uid, CMSVersion version);
-	
-	
-
 }

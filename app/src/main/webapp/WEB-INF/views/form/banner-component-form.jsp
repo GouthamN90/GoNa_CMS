@@ -8,6 +8,7 @@
     <form:form action="${pageContext.request.contextPath}/save_component" modelAttribute="componentForm" method="post">
         <form:hidden path="id" value='${componentForm.id }'/>
         <form:hidden path="template" value='${componentForm.template }' />
+        <form:hidden path="entityType" value='${componentForm.entityType }' />
 
         <div class="component-form-grid">
             <!-- Banner Image Url -->

@@ -1,0 +1,51 @@
+.dual-pane-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-family: Arial, sans-serif;
+    max-width: 750px;
+    margin: 20px 0;
+}
+.pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.pane label {
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #333;
+}
+.pane input[type="text"] {
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.pane select {
+    height: 250px;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 4px;
+    font-size: 14px;
+}
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.controls button {
+    padding: 8px 14px;
+    cursor: pointer;
+    background-color: #f4f4f4;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-weight: bold;
+}
+.controls button:hover {
+    background-color: #e2e2e2;
+}
+.submit-row {
+    margin-top: 15px;
+}

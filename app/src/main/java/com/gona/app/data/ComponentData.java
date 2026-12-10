@@ -19,6 +19,8 @@ public class ComponentData {
     
     private String previewImgUrl;
     
+    private String entityType;
+    
     private boolean defaultTemplate;
     
     private ApprovalStatus approvalStatus;
@@ -96,5 +98,15 @@ public class ComponentData {
 	public void setVersion(CMSVersion version) {
 		this.version = version;
 	}
+
+	public String getEntityType() {
+		return entityType;
+	}
+
+	public void setEntityType(String entityType) {
+		this.entityType = entityType;
+	}
+	
+	
 	
 }

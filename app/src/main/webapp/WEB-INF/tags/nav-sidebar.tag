@@ -23,14 +23,6 @@
         
         <div class="nav-section-title" style="margin-top: 16px;">CMS</div>
 		
-        <!-- Create New Page Link -->
-        <a href="<c:url value='/new_page' />" class="nav-link ${activeTab eq 'new_page' ? 'active' : ''}">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-            </svg>
-            <span>Create New Page</span>
-        </a>
-
         <!-- Content Pages Link -->
         <a href="<c:url value='/bopage_list' />" class="nav-link ${activeTab eq 'cmspages' ? 'active' : ''}">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -57,6 +49,20 @@
                 <line x1="12" y1="22.08" x2="12" y2="12" />
             </svg>
             <span>Components List</span>
+        </a>
+        
+        <a href="<c:url value='/navbar_list' />" class="nav-link ${activeTab eq 'navbars' ? 'active' : ''}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>Navigation Bars</span>
+        </a>
+        
+        <a href="<c:url value='/navnode_list' />" class="nav-link ${activeTab eq 'navnodes' ? 'active' : ''}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>Navigation Nodes</span>
         </a>
 		
         <!-- Preferences Section -->

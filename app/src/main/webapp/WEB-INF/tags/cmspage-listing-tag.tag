@@ -2,15 +2,19 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="tag" tagdir="/WEB-INF/tags" %>
 
-<link rel="stylesheet" type="text/css" href="<c:url value='/css/cmspage-listing.css' />" />
+<link rel="stylesheet" type="text/css" href="<c:url value='/css/cms-listing.css' />" />
 <tag:alertmessage-container successMessage="${successMessage}" errorMessage="${errorMessage}" />
 <div class="gona-bopageList max-w-7xl mx-auto space-y-6">
     <!-- Header Actions Row -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 ">
+        <div class="listing-title-header">
             <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Page Catalog</h1>
-            <p class="text-sm text-gray-500 mt-1">Search and manage your storefront pages.</p>
+            <a href="<c:url value='/new_page' />" class="btn-blue">
+	            <span>Create New Page</span>
+	        </a>
         </div>
+        <span class="text-sm text-gray-500 mt-1">Search and manage your storefront pages.</span>
+        
     </div>
 
     <!-- Search & Filter Card -->

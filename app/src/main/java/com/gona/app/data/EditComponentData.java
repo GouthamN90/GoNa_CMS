@@ -24,6 +24,8 @@ public class EditComponentData {
     
     private ComponentForm componentForm;
     
+    private String entityType;
+    
     public List<PageData> getPages() {
 		return pages;
 	}
@@ -87,5 +89,12 @@ public class EditComponentData {
 	public void setId(Long id) {
 		this.id = id;
 	}
-	
+
+	public String getEntityType() {
+		return entityType;
+	}
+
+	public void setEntityType(String entityType) {
+		this.entityType = entityType;
+	}
 }

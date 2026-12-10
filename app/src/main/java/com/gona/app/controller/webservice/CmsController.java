@@ -5,9 +5,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.gona.app.facade.CMSComponentFacade;
+import com.gona.app.facade.CMSNavigationMenuFacade;
 import com.gona.app.facade.CMSPageFacade;
 import com.gona.app.model.CMSVersion;
 
@@ -26,6 +28,9 @@ public class CmsController {
 	
 	@Autowired
 	private CMSComponentFacade cmsComponentFacade;
+	
+	@Autowired
+	private CMSNavigationMenuFacade cmsNavigationBarFacade;
 	
 	@GetMapping("/page/{uid}")
     @ResponseBody
@@ -61,6 +66,13 @@ public class CmsController {
     		@PathVariable("version") String version) {
 		final CMSVersion cmsVersion = StringUtils.isNotBlank(version) ? Enum.valueOf(CMSVersion.class, version) : CMSVersion.Draft;
 		return cmsComponentFacade.getComponentPreviewModeData(uid, cmsVersion);
+	}
+	
+	@GetMapping("/nav-node/{uid}")
+	@ResponseBody
+	public String getNavigationMenu(@PathVariable("uid") String uid, 
+			@RequestParam(defaultValue = GoNaConstants.ONLINE_MODE) String mode) {
+		return cmsNavigationBarFacade.getNavMenu(uid, mode);
 	}
 
 }

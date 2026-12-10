@@ -3,6 +3,12 @@ body {
 	background-color: #f4f4f9;
 }
 
+.header-action-row {
+	display: flex; 
+	justify-content: space-between; 
+	align-items: center;
+}
+
 /* .container {
 	background: #fff;
 	padding: 20px;
@@ -76,7 +82,7 @@ h1 {
   color: #854d0e;
 }
 
-.btn-edit-info {
+.btn-blue {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -92,7 +98,7 @@ h1 {
     transition: background-color 0.15s ease-in-out;
 }
 
-.btn-edit-info:hover {
+.btn-blue:hover {
     background-color: #0b5ed7;
     color: #ffffff;
 }

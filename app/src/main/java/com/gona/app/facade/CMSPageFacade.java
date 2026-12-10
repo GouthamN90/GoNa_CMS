@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.gona.app.data.ComponentData;
 import com.gona.app.data.PageData;
 import com.gona.app.data.PageableData;
 import com.gona.app.data.PageablePageData;
@@ -158,7 +159,10 @@ public class CMSPageFacade {
 	public PageData getPageData(final String uid) {
 		final Optional<CMSPage> pageOpt = cmsPageService.getPageForUidVersionAndApprovalStatus(uid, CMSVersion.Online, ApprovalStatus.Show);
 		if (pageOpt.isPresent()) {
-			return cmsPagePopulator.populate(pageOpt.get());
+			PageData pageData = cmsPagePopulator.populate(pageOpt.get());
+			List<ComponentData> componentDataList = pageData.getComponents().stream().filter(comp -> ApprovalStatus.Show.equals(comp.getApprovalStatus())).toList();
+			pageData.setComponents(componentDataList);
+			return pageData;
 		}
 		return null;
 	}
@@ -166,7 +170,10 @@ public class CMSPageFacade {
 	public PageData getPageDataPreviewMode(final String uid, final CMSVersion version) {
 		final Optional<CMSPage> pageOpt = cmsPageService.getPageForUidAndVersion(uid, version);
 		if (pageOpt.isPresent()) {
-			return cmsPagePopulator.populate(pageOpt.get());
+			PageData pageData = cmsPagePopulator.populate(pageOpt.get());
+			List<ComponentData> componentDataList = pageData.getComponents().stream().filter(comp -> !ApprovalStatus.Hide.equals(comp.getApprovalStatus())).toList();
+			pageData.setComponents(componentDataList);
+			return pageData;
 		}
 		return null;
 	}

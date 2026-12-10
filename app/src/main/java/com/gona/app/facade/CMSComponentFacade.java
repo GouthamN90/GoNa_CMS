@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -80,13 +81,18 @@ public class CMSComponentFacade {
 		if (componentOpt.isPresent()) {
 			final CMSComponent component = componentOpt.get();
 			
-			final ComponentForm componentForm = delegateComponentFormPopulator.getPopulator(component.getTemplate()).populate(component);
+			final ComponentForm componentForm = delegateComponentFormPopulator.getPopulator(getEntityType(component)).populate(component);
 			
 			final EditComponentData editComponentData = new EditComponentData();
 			populateEditComponentData(editComponentData, componentForm, component);
 			return editComponentData;
 		}
 		return null; // Placeholder return statement
+	}
+	
+	private String getEntityType(final CMSComponent component) {
+		Class<?> realClass = Hibernate.getClass(component);
+		return realClass.getSimpleName();
 	}
 
 	private void populateEditComponentData(EditComponentData editComponentData, ComponentForm componentForm,
@@ -98,6 +104,7 @@ public class CMSComponentFacade {
 		editComponentData.setVersion(component.getVersion());
 		editComponentData.setComponentForm(componentForm);
 		editComponentData.setId(component.getId());
+		editComponentData.setEntityType(componentForm.getEntityType());
 		
 		if (CollectionUtils.isNotEmpty(component.getPages())) {
 			List<PageData> pageDataList = new ArrayList<>();
@@ -116,7 +123,7 @@ public class CMSComponentFacade {
 		Optional<CMSComponent> componentOpt = cmsComponentService.getByIdAndDefaultTemplate(form.getId(), false);
 		if (componentOpt.isPresent()) {
 			CMSComponent component = componentOpt.get();
-			delegateComponentFormPopulator.getPopulator(component.getTemplate()).populate(form, component);
+			delegateComponentFormPopulator.getPopulator(getEntityType(component)).populate(form, component);
 			cmsComponentService.saveComponent(component);
 			
 			return true;
@@ -163,16 +170,16 @@ public class CMSComponentFacade {
 	
 	public String getComponentData(final String uid) {
 		final CMSComponent component = cmsComponentService.getComponentForUidVersionAndApprovalStatus(uid, CMSVersion.Online, false, ApprovalStatus.Show);
-		return convertComponentToJsonData(component);
+		return convertObjectToJsonData(component);
 	}
 	
 	public String getComponentPreviewModeData(final String uid, final CMSVersion version) {
 		final CMSComponent component = cmsComponentService.getComponentForUidVersionAndApprovalStatus(
 				uid, version, List.of(ApprovalStatus.Show, ApprovalStatus.PendingApproval));
-		return convertComponentToJsonData(component);
+		return convertObjectToJsonData(component);
 	}
 	
-	private String convertComponentToJsonData(final CMSComponent component) {
+	private String convertObjectToJsonData(final CMSComponent component) {
 		if (component != null) {
 			try {
 				return objectMapper.writeValueAsString(component);
@@ -188,9 +195,9 @@ public class CMSComponentFacade {
 		return cmsComponentService.syncComponent(uid);
 	}
 
-	public void deleteComponent(Long id) {
+	public void deleteComponent(final Long id) {
 		cmsComponentService.deleteComponent(id);
 		
 	}
-	
+
 }

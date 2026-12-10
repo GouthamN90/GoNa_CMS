@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.collections4.CollectionUtils;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Component;
 
 import com.gona.app.data.ComponentData;
@@ -32,6 +33,7 @@ public class CMSComponentPopulator {
 		componentData.setUid(component.getUid());
 		componentData.setId(component.getId());
 		componentData.setVersion(component.getVersion());
+		componentData.setEntityType(getEntityType(component));
 		if (CollectionUtils.isNotEmpty(component.getPages())) {
 			List<PageData> pageDataList = new ArrayList<>();
 			for (CMSPage page : component.getPages()) {
@@ -43,5 +45,10 @@ public class CMSComponentPopulator {
 			componentData.setPages(pageDataList);
 		}
 		return componentData;
+	}
+	
+	private String getEntityType(final CMSComponent component) {
+		Class<?> realClass = Hibernate.getClass(component);
+		return realClass.getSimpleName();
 	}
 }

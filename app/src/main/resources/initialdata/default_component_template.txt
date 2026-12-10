@@ -1,17 +1,68 @@
+-- Default Simple Banner Component Creation --
+
 START TRANSACTION;
 
 INSERT INTO cmscomponents
     (uid, name, template, preview_img_url, default_template, approval_status, component_type, version)
 VALUES
-    ('default_banner_component', 'Default Banner Component', 'BannerComponent',
+    ('default_banner_component', 'Default Banner Component', 'SimpleBannerComponent',
      '/images/default_bannercomponent.png', 1, 'Show', 'BANNER', 'Draft');
 
-SET @component_id = LAST_INSERT_ID();
+SET @bannercomponent_id = LAST_INSERT_ID();
 
 INSERT INTO banner_components
     (id, image_url, cta_link, banner_text)
 VALUES
-    (@component_id, 'default_bannercomponent.png', '/',
+    (@bannercomponent_id, 'default_bannercomponent.png', '/',
      'Default banner component description');
+
+COMMIT;
+
+-- Sample Navigation Menubar --
+
+START TRANSACTION;
+
+-- 1. Insert the Navigation Bar
+INSERT INTO cmsnavbars (uid, name)
+VALUES 
+  ('navbar-001', 'Header Navigation Bar');
+
+-- 2. Insert Root Navigation Nodes (parent_navnode_uid is NULL)
+INSERT INTO cmsnavnodes (uid, name, link, navbar_uid, parent_navnode_uid)
+VALUES 
+  ('node-01', 'nav item 1', '/nav-1', 'navbar-001', NULL),
+  ('node-02', 'nav item 2', '/nav-2', 'navbar-001', NULL),
+  ('node-03', 'nav item 3', '/nav-3', 'navbar-001', NULL);
+
+-- 3. Insert Sub-Navigation Nodes (referencing their respective parent nodes)
+INSERT INTO cmsnavnodes (uid, name, link, parent_navnode_uid)
+VALUES 
+  -- Sub-items for "nav item 1" (parent: node-01)
+  ('node-11', 'sub nav item 11', '/nav-1/sub-11', 'node-01'),
+  ('node-12', 'sub nav item 12', '/nav-1/sub-12', 'node-01'),
+
+  -- Sub-items for "nav item 2" (parent: node-02)
+  ('node-21', 'sub nav item 21', '/nav-2/sub-21', 'node-02'),
+  ('node-22', 'sub nav item 22', '/nav-2/sub-22', 'node-02');
+  
+ COMMIT;
+
+-- Default Simple Header Component Creation -- 
+
+START TRANSACTION;
+
+INSERT INTO cmscomponents
+    (uid, name, template, preview_img_url, default_template, approval_status, component_type, version)
+VALUES
+    ('default_simpleheader_component', 'Default Simple Header Component', 'SimpleHeaderComponent',
+     '/images/default_bannercomponent.png', 1, 'Show', 'HEADER', 'Draft');
+
+SET @headercomponent_id = LAST_INSERT_ID();
+
+INSERT INTO header_components
+	(id, image_url, tag_line, navbar_uid, navbar_color, font, font_size, font_color)
+VALUES
+	(@headercomponent_id, '/images/logo.png', 'Your Trusted Partner', 'navbar-001', '#000000', 
+	'sans-serif', '16px', '#FFFFFF');
 
 COMMIT;

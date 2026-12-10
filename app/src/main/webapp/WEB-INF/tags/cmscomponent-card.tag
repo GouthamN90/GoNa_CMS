@@ -9,6 +9,7 @@
 <%@ attribute name="version" type="java.lang.String" required="false" rtexprvalue="true" description="Version of the component" %>
 <%@ attribute name="status" type="java.lang.String" required="false" rtexprvalue="true" description="Status of the component" %>
 <%@ attribute name="page" type="java.lang.String" required="false" rtexprvalue="true" description="Status of the component" %>
+<%@ attribute name="entityType" type="java.lang.String" required="false" rtexprvalue="true" description="EntityType of the component" %>
 
 <!-- Externalized Component Card Stylesheet -->
 <link rel="stylesheet" type="text/css" href="<c:url value='/css/component_card.css' />" />
@@ -29,11 +30,11 @@
 <c:choose>
 	<c:when test="${version == 'Draft'}">
 		<c:set var="versionBadgeClass" value="status-badge-yellow"/>
-		<c:set var="resolvedButtonText" value="Edit ${template}"/>
+		<c:set var="resolvedButtonText" value="Edit Component"/>
 	</c:when>
 	<c:otherwise>
 		<c:set var="versionBadgeClass" value="status-badge-green"/>
-		<c:set var="resolvedButtonText" value="View ${template}"/>
+		<c:set var="resolvedButtonText" value="View Component"/>
 	</c:otherwise>
 </c:choose>
 
@@ -58,12 +59,16 @@
                 </div>
             </c:otherwise>
         </c:choose>
+        <c:if test="${entityType != null }">
+      		<div class="entitytype-div"><span>${entityType }</span></div>
+      	</c:if>
     </div>
 
     <!-- Bottom Details & Action Area -->
     <div class="component-card-body">
         
         <h3 class="component-card-title"><c:out value="${name}" /></h3>
+        <hr class="component-card-divider" />
         <span class="component-uid-tag"><c:out value="${uid}" /></span>
         <span class="component-uid-tag"><c:out value="${template}" /></span>
 
@@ -72,7 +77,7 @@
         <c:choose>
 			<c:when test="${defaultTemplateListFlag == true}">
 				<a href="javascript:void(0)" onclick="openComponentModal(${itemId})" class="component-create-btn">
-		            Create ${template }
+		            Create
 		        </a>
 			</c:when>
 			<c:when test="${page == 'AssignPage' }">

@@ -35,6 +35,8 @@ public class CMSNavigationNode {
 	@Enumerated(EnumType.STRING)
     private ApprovalStatus approvalStatus;
 	
+	private String thumbnailImg;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "navbar_uid")
 	@JsonIgnore
@@ -90,6 +92,22 @@ public class CMSNavigationNode {
 
 	public List<CMSNavigationNode> getChildNavNodes() {
 		return childNavNodes;
+	}
+	
+	public ApprovalStatus getApprovalStatus() {
+		return approvalStatus;
+	}
+
+	public void setApprovalStatus(ApprovalStatus approvalStatus) {
+		this.approvalStatus = approvalStatus;
+	}
+	
+	public String getThumbnailImg() {
+		return thumbnailImg;
+	}
+
+	public void setThumbnailImg(String thumbnailImg) {
+		this.thumbnailImg = thumbnailImg;
 	}
 
 	public void setChildNavNodes(List<CMSNavigationNode> childNavNodes) {

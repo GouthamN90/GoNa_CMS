@@ -14,6 +14,8 @@ public class ComponentForm {
     
     private String previewImgUrl;
     
+    private String entityType;
+    
     private boolean defaultTemplate;
 
     private ApprovalStatus approvalStatus;
@@ -74,4 +76,11 @@ public class ComponentForm {
 		this.approvalStatus = approvalStatus;
 	}
 
+	public String getEntityType() {
+		return entityType;
+	}
+
+	public void setEntityType(String entityType) {
+		this.entityType = entityType;
+	}
 }

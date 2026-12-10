@@ -39,7 +39,7 @@
              <div class="component-listing">
 	             <c:forEach var="item" items="${listComponents}">
 	                 <tag:cmscomponent-card template="${item.template}" uid="${item.uid}" name="${item.name}" 
-	                 imageUrl="${item.previewImgUrl}" itemId="${item.id}" version="${item.version}"	status="${item.approvalStatus}"/>
+	                 imageUrl="${item.previewImgUrl}" itemId="${item.id}" version="${item.version}"	status="${item.approvalStatus}" entityType="${item.entityType}"/>
 	             </c:forEach>
              </div>
          </c:when>

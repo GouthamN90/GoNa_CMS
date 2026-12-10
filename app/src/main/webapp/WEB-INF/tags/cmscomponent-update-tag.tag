@@ -75,7 +75,7 @@
 			<button type="button" class="modal-close-btn" onclick="closeEditComponentModal()" aria-label="Close modal">&times;</button>
 		</div>
 		<div class="modal-body">
-			<jsp:include page="${componentFormPage}.jsp" />
+			<jsp:include page="form/${componentFormPage}.jsp" />
 		</div>
 	</div>
 </div>

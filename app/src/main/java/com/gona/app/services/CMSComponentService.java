@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,8 +15,6 @@ import com.gona.app.model.CMSVersion;
 import com.gona.app.model.cms.CMSComponent;
 import com.gona.app.repository.CMSComponentRepository;
 import com.gona.app.synchronize.CMSSynchronizer;
-
-import io.micrometer.common.util.StringUtils;
 
 import com.gona.app.form.CloneComponentForm;
 
