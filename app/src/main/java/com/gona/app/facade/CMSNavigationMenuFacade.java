@@ -1,6 +1,7 @@
 package com.gona.app.facade;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gona.app.data.NavigationBarData;
 import com.gona.app.data.NavigationNodesData;
@@ -115,13 +117,26 @@ public class CMSNavigationMenuFacade {
 	}
 	
 	public String getNavMenu(final String uid, final String mode) {
+		final CMSNavigationBar navBar = getNavigationBarForUid(uid);
+		final NavigationBarData navbarData = new NavigationBarData();
+		naviagtionMenuPopulator.populate(navBar, navbarData, mode);
+		return convertObjectToJsonData(navbarData);
+	}
+	
+	private CMSNavigationBar getNavigationBarForUid(final String uid) {
 		final CMSNavigationBar navBar = cmsNavigationMenuService.getNavigationBarForUid(uid);
 		if (navBar == null) {
 			throw new IllegalArgumentException("Navigation Bar not found for uid: " + uid);
 		}
-		final NavigationBarData navbarData = new NavigationBarData();
-		naviagtionMenuPopulator.populate(navBar, navbarData, mode);
-		return convertObjectToJsonData(navbarData);
+		return navBar;
+	}
+	
+	private CMSNavigationNode getNavigationNodeForUid(final String uid) {
+		final CMSNavigationNode navNode = cmsNavigationMenuService.getNavigationNodeForUid(uid);
+		if (navNode == null) {
+			throw new IllegalArgumentException("Navigation Node not found for uid: " + uid);
+		}
+		return navNode;
 	}
 	
 	private String convertObjectToJsonData(final NavigationBarData navBarData) {
@@ -137,20 +152,14 @@ public class CMSNavigationMenuFacade {
 	}
 	
 	public NavigationBarData getNavBar(final String uid) {
-		final CMSNavigationBar navBar = cmsNavigationMenuService.getNavigationBarForUid(uid);
-		if (navBar == null) {
-			throw new IllegalArgumentException("Navigation Bar not found for uid: " + uid);
-		}
+		final CMSNavigationBar navBar = getNavigationBarForUid(uid);
 		final NavigationBarData navbarData = new NavigationBarData();
 		naviagtionMenuPopulator.populateNavBarDetails(navBar, navbarData);
 		return navbarData;
 	}
 	
 	public NavigationNodesData getNavnode(final String uid) {
-		final CMSNavigationNode navNode = cmsNavigationMenuService.getNavigationNodeForUid(uid);
-		if (navNode == null) {
-			throw new IllegalArgumentException("Navigation Node not found for uid: " + uid);
-		}
+		final CMSNavigationNode navNode = getNavigationNodeForUid(uid);
 		final NavigationNodesData navnodeData = new NavigationNodesData();
 		naviagtionMenuPopulator.populateNavnodeDetails(navNode, navnodeData);
 		return navnodeData;
@@ -168,17 +177,11 @@ public class CMSNavigationMenuFacade {
 
 	public void assignChildNodes(final ChildNodeAssignmentForm childNodeAssignmentForm) {
 		if (StringUtils.isNotBlank(childNodeAssignmentForm.getParentNodeUid())) {
-			final CMSNavigationNode parentNode = cmsNavigationMenuService.getNavigationNodeForUid(childNodeAssignmentForm.getParentNodeUid());
-			if (parentNode == null) {
-				throw new IllegalArgumentException("Parent Navigation Node not found for uid: " + childNodeAssignmentForm.getParentNodeUid());
-			}
+			final CMSNavigationNode parentNode = getNavigationNodeForUid(childNodeAssignmentForm.getParentNodeUid());
 			final List<CMSNavigationNode> childNodes = getChiledNodesByUids(childNodeAssignmentForm.getChildNodeUids());
 			assignChildNodesToParent(parentNode, childNodes);
 		} else if (StringUtils.isNotBlank(childNodeAssignmentForm.getParentNavBarUid())) {
-			final CMSNavigationBar parentNavBar = cmsNavigationMenuService.getNavigationBarForUid(childNodeAssignmentForm.getParentNavBarUid());
-			if (parentNavBar == null) {
-				throw new IllegalArgumentException("Parent Navigation Bar not found for uid: " + childNodeAssignmentForm.getParentNavBarUid());
-			}
+			final CMSNavigationBar parentNavBar = getNavigationBarForUid(childNodeAssignmentForm.getParentNavBarUid());
 			final List<CMSNavigationNode> childNodes = getChiledNodesByUids(childNodeAssignmentForm.getChildNodeUids());
 			assignChildNodesToNavbar(parentNavBar, childNodes);
 		}
@@ -219,25 +222,21 @@ public class CMSNavigationMenuFacade {
 		}
 		
 		if (StringUtils.isNotBlank(parentNodeUid)) {
-			final CMSNavigationNode parentNode = cmsNavigationMenuService.getNavigationNodeForUid(parentNodeUid);
-			if (parentNode == null) {
-				throw new IllegalArgumentException("Parent Navigation Node not found for uid: " + parentNodeUid);
-			}
+			final CMSNavigationNode parentNode = getNavigationNodeForUid(parentNodeUid);
 			if (parentNode.getChildNavNodes().contains(childNodeToRemove)) {
-				parentNode.getChildNavNodes().remove(childNodeToRemove);
+				parentNode.removeChildNavNode(childNodeToRemove);
 				cmsNavigationMenuService.saveNavigationNode(parentNode);
+				cmsNavigationMenuService.saveNavigationNode(childNodeToRemove);
 			} else {
 				throw new IllegalArgumentException("The specified child node is not assigned to the given parent node.");
 			}
 			
 		} else if (StringUtils.isNotBlank(parentNavBarUid)) {
-			final CMSNavigationBar parentNavBar = cmsNavigationMenuService.getNavigationBarForUid(parentNavBarUid);
-			if (parentNavBar == null) {
-				throw new IllegalArgumentException("Parent Navigation Bar not found for uid: " + parentNavBarUid);
-			}
+			final CMSNavigationBar parentNavBar = getNavigationBarForUid(parentNavBarUid);
 			if (parentNavBar.getNavnodes().contains(childNodeToRemove)) {
-				parentNavBar.getNavnodes().remove(childNodeToRemove);
+				parentNavBar.removeNavnode(childNodeToRemove);
 				cmsNavigationMenuService.saveNavigationBar(parentNavBar);
+				cmsNavigationMenuService.saveNavigationNode(childNodeToRemove);
 			} else {
 				throw new IllegalArgumentException("The specified child node is not assigned to the given parent navigation bar.");
 			}
@@ -246,6 +245,45 @@ public class CMSNavigationMenuFacade {
 		}
 		
 	}
+	
+	public List<NavigationNodesData> getParentlessNavnodes(String searchQuery) {
+		List<CMSNavigationNode> parentlessNodes = cmsNavigationMenuService.getParentlessNavNodesBySearchQuery(searchQuery);
+		if (CollectionUtils.isEmpty(parentlessNodes)) {
+			return Collections.emptyList();
+		}
+		List<NavigationNodesData> parentlessNodeDataList = new ArrayList<>();
+		parentlessNodes.forEach(node -> {
+			final NavigationNodesData target = new NavigationNodesData();
+			target.setUid(node.getUid());
+			target.setName(node.getName());
+			parentlessNodeDataList.add(target);
+		});
+		return parentlessNodeDataList;
+	}
 
+	@Transactional
+	public void reorderChildNodes(String parentNavBarUid, String parentNodeUid, int fromIndex, int toIndex) {
+		List<CMSNavigationNode> navnodes = null;
+		if (StringUtils.isNotBlank(parentNodeUid)) {
+			final CMSNavigationNode parentNode = getNavigationNodeForUid(parentNodeUid);
+			navnodes = parentNode.getChildNavNodes();
+			
+		} else if (StringUtils.isNotBlank(parentNavBarUid)) {
+			final CMSNavigationBar parentNavBar = getNavigationBarForUid(parentNavBarUid);
+			navnodes = parentNavBar.getNavnodes();
+		}
+		
+		if (navnodes == null) {
+			throw new IllegalArgumentException("No child nodes found.");
+		}
+		
+		if (fromIndex < 0 || fromIndex >= navnodes.size() || 
+	            toIndex < 0 || toIndex >= navnodes.size()) {
+            throw new IllegalArgumentException("Index out of bounds");
+        }
+		
+		CMSNavigationNode movedNode = navnodes.remove(fromIndex);
+		navnodes.add(toIndex, movedNode);
+	}
 
 }

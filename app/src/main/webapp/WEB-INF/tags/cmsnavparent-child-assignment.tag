@@ -4,7 +4,7 @@
 
 <link rel="stylesheet" type="text/css" href="<c:url value='/css/cmspage-component-assignment.css' />" />
 <link rel="stylesheet" type="text/css" href="<c:url value='/css/dual-pane.css' />" />
-<script defer src="<c:url value='/js/cmspage-component-assignment.js' />"></script>
+<%-- <script defer src="<c:url value='/js/cmspage-component-assignment.js' />"></script> --%>
 <script defer src="<c:url value='/js/cmsnavparent_child_assignment.js' />"></script>
 
 <c:if test="${not empty navbarData}">
@@ -16,6 +16,7 @@
 	<c:set var="unassignUrl" value="/unassign_childnode?parentNodeUid=${navnodeData.uid}" />
 	<c:set var="childNodes" value="${navnodeData.childNodes}" />
 </c:if>
+<input type="hidden" id="contextPath" value="${pageContext.request.contextPath}" />
 
 <div class="pg-comp-assign-warapper">		
 	<div class="detail-group">
@@ -40,8 +41,8 @@
 	            <c:url var="resolvedReorderUrl" value="${reorderUrl}" />
 	        </c:if>
 	
-	        <div id="page-components-container" 
-	             data-pageid="${navbarData.uid}">
+	        <div id="parent-childnode-container" 
+	             data-navbarid="${navbarData.uid}" data-navnodeid="${navnodeData.uid}">
 	            <c:forEach var="node" items="${childNodes}" varStatus="iterStat">
 	                <div class="page-component-card" draggable="true" data-index="${iterStat.count}" 
 	                     data-compid="${node.uid}">
@@ -63,7 +64,7 @@
 				            </c:choose>
 				            </div>
 				            <div class="component-card-actions">
-	                            <a href="<c:url value='${unassignUrl}?childUid=${node.uid}' />" class="a-btn-delete">Remove</a>
+	                            <a href="<c:url value='${unassignUrl}&childUid=${node.uid}' />" class="a-btn-delete">Remove</a>
 	                            <a href="<c:url value='/navnode_detail/${node.uid}' />" class="btn">View</a>
 	                        </div>
 	                    </div>
@@ -91,17 +92,26 @@
         </div>
         
         <!-- Modal Body -->
-        <form id="cmsNodeForm" action="${pageContext.request.contextPath}/cms/saveNodes" method="POST">
+        <form id="cmsNodeForm" action="${pageContext.request.contextPath}/assign_childnodes" method="POST">
     		<div class="modal-body">
 		    <div class="dual-pane-container">
+		    	<c:choose>
+		    		<c:when test="${not empty navbarData}">
+		    			<input type="hidden" name="parentNavBarUid" value="${navbarData.uid}" />
+		    		</c:when>
+		    		<c:otherwise>
+		    			<input type="hidden" name="parentNodeUid" value="${navnodeData.uid}" />
+		    		</c:otherwise>
+		    	</c:choose>
 		        <!-- LEFT PANE: Available Nodes -->
 		        <div class="pane">
 		            <label for="availableNodes">Available CMS Nodes</label>
-		            <input type="text" id="leftFilter" placeholder="Filter available..." onkeyup="filterList('leftFilter', 'availableNodes')">
+		            <span id="searchStatus" class="status-msg"></span>
+		            <input type="text" id="leftFilter" placeholder="Filter available..." onkeydown="handleLeftSearch(event)">
 		            <select id="availableNodes" multiple="multiple">
 		                <!-- Populated from Model attribute 'availableCmsNodes' -->
 		                <c:forEach var="node" items="${availableCmsNodes}">
-		                    <option value="${node.id}">${node.name} (${node.path})</option>
+		                    <option value="${node.id}">${node.name}</option>
 		                </c:forEach>
 		            </select>
 		        </div>
@@ -118,10 +128,10 @@
 		        <div class="pane">
 		            <label for="selectedNodes">Selected CMS Nodes</label>
 		            <!-- The 'name' attribute here is what gets posted to your controller -->
-		            <select id="selectedNodes" name="selectedNodeIds" multiple="multiple">
+		            <select id="selectedNodes" name="childNodeUids" multiple="multiple">
 		                <!-- Optional: Pre-populated if editing an existing selection -->
 		                <c:forEach var="node" items="${preselectedCmsNodes}">
-		                    <option value="${node.id}">${node.name} (${node.path})</option>
+		                    <option value="${node.id}">${node.name}</option>
 		                </c:forEach>
 		            </select>
 		        </div>

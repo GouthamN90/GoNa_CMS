@@ -16,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
@@ -48,6 +49,7 @@ public class CMSNavigationNode {
     private CMSNavigationNode parentNavNode;
 
     @OneToMany(mappedBy = "parentNavNode", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderColumn(name = "child_node_order")
     private List<CMSNavigationNode> childNavNodes = new ArrayList<>();
 
 	public String getUid() {
@@ -111,7 +113,12 @@ public class CMSNavigationNode {
 	}
 
 	public void setChildNavNodes(List<CMSNavigationNode> childNavNodes) {
-		this.childNavNodes = childNavNodes;
+		this.childNavNodes.clear();
+        if (childNavNodes != null) {
+            for (CMSNavigationNode node : childNavNodes) {
+            	addChildNavNode(node);
+            }
+        }
 	}
     
 	public void addChildNavNode(CMSNavigationNode child) {

@@ -8,6 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
@@ -21,6 +22,7 @@ public class CMSNavigationBar {
 	private String name;
 	
 	@OneToMany(mappedBy = "navbar", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderColumn(name = "node_order")
     private List<CMSNavigationNode> navnodes = new ArrayList<>();
 	
 	public String getUid() {
@@ -43,8 +45,23 @@ public class CMSNavigationBar {
 		return navnodes;
 	}
 
-	public void setNavnodes(List<CMSNavigationNode> navnodes) {
-		this.navnodes = navnodes;
-	}
+	public void setNavnodes(List<CMSNavigationNode> newNodes) {
+        this.navnodes.clear();
+        if (newNodes != null) {
+            for (CMSNavigationNode node : newNodes) {
+                addNavnode(node);
+            }
+        }
+    }
+
+    public void addNavnode(CMSNavigationNode node) {
+        this.navnodes.add(node);
+        node.setNavbar(this);
+    }
+
+    public void removeNavnode(CMSNavigationNode node) {
+        this.navnodes.remove(node);
+        node.setNavbar(null);
+    }
 
 }

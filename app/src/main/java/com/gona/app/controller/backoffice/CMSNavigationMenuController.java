@@ -5,14 +5,18 @@ import java.util.List;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.gona.app.constant.GoNaConstants;
@@ -197,8 +201,8 @@ public class CMSNavigationMenuController {
 	}
 	
 	@GetMapping("/unassign_childnode")
-	public String unassignNavbarChildNode(@RequestParam("parentNavBarUid") String parentNavBarUid, 
-			@RequestParam("parentNodeUid") String parentNodeUid,
+	public String unassignNavbarChildNode(@RequestParam(value = "parentNavBarUid", required = false) String parentNavBarUid, 
+			@RequestParam(value = "parentNodeUid", required = false) String parentNodeUid,
 			@RequestParam("childUid") String childUid, RedirectAttributes redirectAttributes) {
 		try {
 			if (isValidUnassignRequest(parentNavBarUid, parentNodeUid, childUid, redirectAttributes)) {
@@ -222,6 +226,30 @@ public class CMSNavigationMenuController {
 			return false;
 		}
 		return true;
+	}
+	
+	@GetMapping("/get_parentless_navnodes")
+	@ResponseBody
+	public List<NavigationNodesData> getParentlessNavnodes(@RequestParam(value = "searchQuery", required = false) String searchQuery) {
+		return cmsNavigationMenuFacade.getParentlessNavnodes(searchQuery);
+	}
+	
+	@PatchMapping("/reorder_childnodes")
+	public ResponseEntity<Void> reorderChildNodes(
+			@RequestParam(value = "parentNavBarUid", required = false) String parentNavBarUid,
+			@RequestParam(value = "parentNodeUid", required = false) String parentNodeUid,
+			@RequestParam("from") int from,
+			@RequestParam("to") int to) {
+		try {
+			if (StringUtils.isBlank(parentNavBarUid) && StringUtils.isBlank(parentNodeUid)) {
+				return ResponseEntity.badRequest().build();
+			}
+			
+			cmsNavigationMenuFacade.reorderChildNodes(parentNavBarUid, parentNodeUid, (from-1), (to-1)); // Adjusting for 0-based index
+			return ResponseEntity.ok().build();
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+		}
 	}
 
 }
